@@ -1,6 +1,6 @@
 # mordevs-website
 
-Single-page marketing site for mordevs (data engineering consulting). Open `index.html` via any static server (React, Tailwind and Font Awesome load from CDNs).
+Single-page marketing site for mordevs (data engineering consulting). Open `index.html` via any static server (React, Babel, Tailwind and the Inter font load from CDNs; no build step).
 
 ## Design
 
