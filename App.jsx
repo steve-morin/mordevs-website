@@ -1,6 +1,35 @@
 function App() {
   const [activeSection, setActiveSection] = React.useState('home');
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const [form, setForm] = React.useState({ name: '', email: '', message: '', company: '' });
+  const [sending, setSending] = React.useState(false);
+  const [status, setStatus] = React.useState(null); // { type: 'success' | 'error', text }
+
+  const updateField = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSending(true);
+    setStatus(null);
+    try {
+      const resp = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (resp.ok && data.ok) {
+        setStatus({ type: 'success', text: "Thanks! Your message has been sent — I'll be in touch soon." });
+        setForm({ name: '', email: '', message: '', company: '' });
+      } else {
+        setStatus({ type: 'error', text: data.error || 'Something went wrong. Please try again later.' });
+      }
+    } catch (err) {
+      setStatus({ type: 'error', text: 'Something went wrong. Please try again later.' });
+    } finally {
+      setSending(false);
+    }
+  };
 
   const scrollToSection = (sectionId) => {
     setActiveSection(sectionId);
@@ -132,20 +161,26 @@ function App() {
           <h2 className="text-4xl font-bold text-center mb-4 text-gray-800">Get In Touch</h2>
           <p className="text-center text-gray-600 mb-12 text-lg">Let's discuss how I can help transform your data infrastructure</p>
           <div className="bg-white p-8 rounded-lg shadow-md">
-            <form className="space-y-6" onSubmit={(e) => e.preventDefault()}>
+            <form className="space-y-6" onSubmit={handleSubmit}>
               <div>
                 <label className="block text-gray-700 font-medium mb-2">Name</label>
-                <input type="text" className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="Your name" />
+                <input type="text" name="name" value={form.name} onChange={updateField} required maxLength={100} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="Your name" />
               </div>
               <div>
                 <label className="block text-gray-700 font-medium mb-2">Email</label>
-                <input type="email" className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="your.email@example.com" />
+                <input type="email" name="email" value={form.email} onChange={updateField} required maxLength={200} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="your.email@example.com" />
               </div>
               <div>
                 <label className="block text-gray-700 font-medium mb-2">Project Details</label>
-                <textarea rows="5" className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="Tell me about your project..."></textarea>
+                <textarea rows="5" name="message" value={form.message} onChange={updateField} required minLength={10} maxLength={5000} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500" placeholder="Tell me about your project..."></textarea>
               </div>
-              <button type="submit" className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition">Send Message</button>
+              <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', overflow: 'hidden' }}>
+                <label>Company<input type="text" name="company" value={form.company} onChange={updateField} tabIndex={-1} autoComplete="off" /></label>
+              </div>
+              <button type="submit" disabled={sending} className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition disabled:opacity-60 disabled:cursor-not-allowed">{sending ? 'Sending...' : 'Send Message'}</button>
+              {status && (
+                <p role="status" className={status.type === 'success' ? 'text-green-600 font-medium text-center' : 'text-red-600 font-medium text-center'}>{status.text}</p>
+              )}
             </form>
             <div className="mt-8 pt-8 border-t border-gray-200">
               <div className="flex justify-center space-x-6">
