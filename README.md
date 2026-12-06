@@ -1,6 +1,10 @@
 # mordevs-website
 
-Single-page marketing site for mordevs (data engineering consulting). Open `index.html` via any static server (React, Tailwind and Font Awesome load from CDNs).
+Single-page marketing site for mordevs (data engineering consulting). Open `index.html` via any static server (React, Babel, Tailwind and the Inter font load from CDNs; no build step).
+
+## Design
+
+The visual design matches https://mordevs.abacusai.app/: a dark slate theme, the Inter font, a full-screen hero background photo with a dark gradient overlay, gradient headings, glass-style cards and blurred colour glows behind each section. Images are served from `images/`. `hero-bg.webp`/`.jpg` (2400px) and `hero-bg-1280.*` are picked by the browser via `srcset`. Icons are inline [Lucide](https://lucide.dev) SVGs (ISC license) defined at the top of `App.jsx`.
 
 ## Contact form
 
