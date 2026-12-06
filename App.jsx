@@ -324,7 +324,6 @@ function App() {
 
       {/* Expertise */}
       <section id="expertise" className="py-24 bg-slate-900 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-5 plus-pattern"></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <SectionHeading before="Technical" highlight="Expertise" gradient="from-cyan-400 to-blue-400" subtitle="Proficient in cutting-edge technologies and industry best practices" />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
