@@ -2,4 +2,15 @@
 
 Single-page marketing site for mordevs (data engineering consulting). Open `index.html` via any static server (React, Tailwind and Font Awesome load from CDNs).
 
-Note: the contact form is a frontend-only placeholder and does not send data yet.
+## Contact form
+
+The "Get In Touch" form POSTs JSON (`name`, `email`, `message`, plus a hidden `company` honeypot) to `/api/contact`. On Vercel, `api/contact.js` runs as a Node serverless function (no dependencies): it validates the input, silently drops honeypot submissions, and emails the message via the [Resend](https://resend.com) API with `reply_to` set to the visitor's address.
+
+Set these environment variables in the Vercel project (Settings → Environment Variables), then redeploy:
+
+- `RESEND_API_KEY` (required): your Resend API key. Without it the endpoint returns 500 "Email service not configured".
+- `CONTACT_TO_EMAIL` (optional): the inbox that receives messages. Defaults to `steve.m.morin@gmail.com`.
+
+Emails are sent from `onboarding@resend.dev` (Resend's test sender), which can only deliver to the email address on your Resend account. To send to any other inbox, verify your own domain in Resend and update the `from` address in `api/contact.js`.
+
+When the site is served by a plain static server, `/api/contact` doesn't exist, so the form shows an error message. Use `vercel dev` to test it locally.
